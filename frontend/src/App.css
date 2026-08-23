@@ -282,3 +282,151 @@ nav a.active {
     flex-direction: column;
   }
 }
+.incident-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.status-button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.status-button.open {
+  background: #eab308;
+  color: white;
+}
+
+.status-button.investigating {
+  background: #3b82f6;
+  color: white;
+}
+
+.status-button.closed {
+  background: #22c55e;
+  color: white;
+}
+
+.status-button:hover {
+  opacity: 0.8;
+}
+
+.incident-status {
+  font-weight: bold;
+}
+
+.incident-status.open {
+  color: #eab308;
+}
+
+.incident-status.investigating {
+  color: #3b82f6;
+}
+
+.incident-status.closed {
+  color: #22c55e;
+}
+/* Collapsible Sidebar */
+
+.sidebar {
+  width: 260px;
+  transition: width 0.3s ease;
+}
+
+.sidebar.collapsed {
+  width: 80px;
+}
+
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.menu-button {
+  width: 42px;
+  height: 42px;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.menu-button:hover {
+  background: #1e293b;
+}
+
+.sidebar.collapsed .sidebar-top {
+  align-items: center;
+}
+
+.sidebar.collapsed nav a {
+  justify-content: center;
+  padding: 14px 10px;
+}
+
+.nav-icon {
+  min-width: 28px;
+  text-align: center;
+}
+
+.sidebar.collapsed .sidebar-bottom {
+  display: flex;
+  justify-content: center;
+}
+.performance-bar {
+  width: 100%;
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.performance-fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+
+.performance-fill.success {
+  background: #16a34a;
+}
+
+.performance-fill.warning {
+  background: #f59e0b;
+}
+
+.performance-fill.critical {
+  background: #dc2626;
+}
+
+.performance-metric {
+  margin-bottom: 24px;
+}
+
+.metric-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.metric-header span {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.metric-header strong {
+  font-size: 16px;
+}
+
+.model-status-active {
+  color: #16a34a;
+}

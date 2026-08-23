@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS incidents (
+    id SERIAL PRIMARY KEY,
+    event_id INTEGER REFERENCES security_events(id),
+    title VARCHAR(255) NOT NULL,
+    risk_score INTEGER NOT NULL,
+    risk_level VARCHAR(20) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

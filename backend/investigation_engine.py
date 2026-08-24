@@ -5,14 +5,42 @@ def investigate_incident(incident):
     risk_level = incident.get("risk_level", "UNKNOWN")
     risk_score = incident.get("risk_score", 0)
     title = incident.get("title", "")
+    event_type = incident.get("event_type", "").upper()
 
-    # Basic AI investigation logic
-    if risk_level == "CRITICAL":
+    # Detect failed login events directly
+    if event_type == "FAILED_LOGIN":
         likely_attack = "Brute Force / Credential Attack"
+
+        if risk_level == "CRITICAL":
+            summary = (
+                f"A critical failed-login security incident was detected: {title}. "
+                "The activity indicates a potential brute-force or credential attack."
+            )
+
+            recommendation = (
+                "Immediately investigate the affected account, review authentication "
+                "logs, and temporarily block the suspicious source."
+            )
+
+        else:
+            summary = (
+                f"A suspicious failed-login security incident was detected: {title}. "
+                "The activity may indicate a potential credential attack."
+            )
+
+            recommendation = (
+                "Review recent authentication activity, monitor the affected account, "
+                "and investigate repeated login failures."
+            )
+
+    elif risk_level == "CRITICAL":
+        likely_attack = "Brute Force / Credential Attack"
+
         summary = (
             f"A critical security incident was detected: {title}. "
             "The activity indicates a potential unauthorized access attempt."
         )
+
         recommendation = (
             "Immediately investigate the affected account, "
             "review authentication logs, and temporarily block the suspicious source."
@@ -20,25 +48,29 @@ def investigate_incident(incident):
 
     elif risk_level == "HIGH":
         likely_attack = "Suspicious Authentication Activity"
+
         summary = (
-            f"A high-risk incident was detected: {title}. "
+            f"A high-risk security incident was detected: {title}. "
             "Further investigation is recommended."
         )
+
         recommendation = (
             "Review recent authentication activity and monitor the affected system."
         )
 
     else:
         likely_attack = "Unknown / Low Risk Activity"
+
         summary = (
             f"The incident was analyzed: {title}. "
             "No immediate critical action is required."
         )
+
         recommendation = (
             "Continue monitoring this activity for unusual behavior."
         )
 
-    # Map the detected attack to MITRE ATT&CK
+    # Map attack to MITRE ATT&CK
     mitre = map_to_mitre(likely_attack)
 
     return {

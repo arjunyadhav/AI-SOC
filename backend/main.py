@@ -85,9 +85,10 @@ def database_health():
 def create_event(event: SecurityEvent):
 
     risk = calculate_risk({
-        "event_type": event.event_type,
-        "severity": event.severity
-    })
+    "event_type": event.event_type,
+    "severity": event.severity,
+    "source_ip": event.source_ip
+})
 
     conn = get_connection()
     cursor = conn.cursor()
@@ -335,6 +336,10 @@ def update_incident_status(
 # AI INCIDENT INVESTIGATION
 # ----------------------------
 
+# ----------------------------
+# AI INCIDENT INVESTIGATION
+# ----------------------------
+
 @app.get("/incidents/{incident_id}/investigate")
 def investigate(incident_id: int):
 
@@ -344,12 +349,15 @@ def investigate(incident_id: int):
     cursor.execute(
         """
         SELECT
-            id,
-            title,
-            risk_score,
-            risk_level
+            incidents.id,
+            incidents.title,
+            incidents.risk_score,
+            incidents.risk_level,
+            security_events.event_type
         FROM incidents
-        WHERE id = %s;
+        JOIN security_events
+            ON incidents.event_id = security_events.id
+        WHERE incidents.id = %s;
         """,
         (incident_id,)
     )
@@ -368,7 +376,8 @@ def investigate(incident_id: int):
         "id": row[0],
         "title": row[1],
         "risk_score": row[2],
-        "risk_level": row[3]
+        "risk_level": row[3],
+        "event_type": row[4]
     }
 
     result = investigate_incident(incident)

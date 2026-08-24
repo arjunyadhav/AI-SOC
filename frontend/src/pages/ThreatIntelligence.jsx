@@ -4,45 +4,65 @@ import "../App.css";
 
 function ThreatIntelligence() {
   const [events, setEvents] = useState([]);
+  const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchEvents = () => {
-      fetch("http://127.0.0.1:8000/events")
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Failed to fetch threat data");
-          }
+    const fetchThreatData = async () => {
+      try {
+        const [eventsResponse, incidentsResponse] = await Promise.all([
+          fetch("http://127.0.0.1:8000/events"),
+          fetch("http://127.0.0.1:8000/incidents"),
+        ]);
 
-          return response.json();
-        })
-        .then((data) => {
-          setEvents(data);
-          setLoading(false);
-        })
-        .catch((error) => {
-          console.error("Failed to fetch events:", error);
-          setLoading(false);
-        });
+        if (!eventsResponse.ok || !incidentsResponse.ok) {
+          throw new Error("Failed to fetch threat data");
+        }
+
+        const eventsData = await eventsResponse.json();
+        const incidentsData = await incidentsResponse.json();
+
+        setEvents(eventsData);
+        setIncidents(incidentsData);
+        setLoading(false);
+      } catch (error) {
+        console.error("Failed to fetch threat data:", error);
+        setLoading(false);
+      }
     };
 
-    fetchEvents();
+    fetchThreatData();
 
-    const interval = setInterval(fetchEvents, 5000);
+    const interval = setInterval(fetchThreatData, 5000);
 
     return () => clearInterval(interval);
   }, []);
 
+  // Get the AI-generated risk level for each event
+  const getThreatLevel = (event) => {
+    const incident = incidents.find(
+      (incident) => incident.event_id === event.id
+    );
+
+    // Use AI risk level if an incident exists
+    if (incident) {
+      return incident.risk_level?.toUpperCase() || "UNKNOWN";
+    }
+
+    // Otherwise use the original event severity
+    return event.severity?.toUpperCase() || "UNKNOWN";
+  };
+
   const criticalCount = events.filter(
-    (event) => event.severity?.toUpperCase() === "CRITICAL"
+    (event) => getThreatLevel(event) === "CRITICAL"
   ).length;
 
   const highCount = events.filter(
-    (event) => event.severity?.toUpperCase() === "HIGH"
+    (event) => getThreatLevel(event) === "HIGH"
   ).length;
 
   const mediumCount = events.filter(
-    (event) => event.severity?.toUpperCase() === "MEDIUM"
+    (event) => getThreatLevel(event) === "MEDIUM"
   ).length;
 
   const uniqueIPs = [
@@ -101,9 +121,7 @@ function ThreatIntelligence() {
             <div className="panel-header">
               <div>
                 <h2>Threat Events</h2>
-                <p>
-                  Latest security activity from the monitoring system
-                </p>
+                <p>Latest security activity from the monitoring system</p>
               </div>
 
               <span className="live">LIVE</span>
@@ -121,26 +139,30 @@ function ThreatIntelligence() {
                   <p>No suspicious activity has been detected.</p>
                 </div>
               ) : (
-                events.map((event) => (
-                  <div className="event-item" key={event.id}>
-                    <div className="event-main">
-                      <strong>{event.event_type}</strong>
-                      <span>{event.message}</span>
+                events.map((event) => {
+                  const threatLevel = getThreatLevel(event);
+
+                  return (
+                    <div className="event-item" key={event.id}>
+                      <div className="event-main">
+                        <strong>{event.event_type}</strong>
+                        <span>{event.message}</span>
+                      </div>
+
+                      <div className="event-details">
+                        <span>IP: {event.source_ip}</span>
+
+                        <span>User: {event.username}</span>
+
+                        <span
+                          className={`severity ${threatLevel.toLowerCase()}`}
+                        >
+                          {threatLevel}
+                        </span>
+                      </div>
                     </div>
-
-                    <div className="event-details">
-                      <span>IP: {event.source_ip}</span>
-
-                      <span>User: {event.username}</span>
-
-                      <span
-                        className={`severity ${event.severity?.toLowerCase()}`}
-                      >
-                        {event.severity}
-                      </span>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

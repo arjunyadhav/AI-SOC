@@ -47,3 +47,13 @@ to investigate security incidents.
 ## Author
 
 Arjun Pramod Yadhav
+
+## Proposed architecture
+Security logs → ingestion → anomaly detection and risk scoring → incident investigation with retrieval and threat intelligence → analyst dashboard and human-approved recommendations.
+
+This is the intended architecture, not a claim that every component is implemented.
+
+## Reproducibility and evaluation
+Setup instructions, sample data, evaluation metrics and deployment steps will be documented as components become available. No measured performance results are claimed yet.
+
+[Developer portfolio](https://arjunyadhav.github.io/)
